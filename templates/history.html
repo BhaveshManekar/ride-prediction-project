@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Ride History</h2>
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Pickup</th>
+            <th>Dropoff</th>
+            <th>Fare</th>
+            <th>Date</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for ride in rides %}
+        <tr>
+            <td>{{ ride.id }}</td>
+            <td>{{ ride.pickup_location }}</td>
+            <td>{{ ride.dropoff_location }}</td>
+            <td>{{ ride.fare }}</td>
+            <td>{{ ride.created_at }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
