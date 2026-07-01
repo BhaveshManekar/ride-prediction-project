@@ -1,27 +1,68 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
+{% block page_kicker %}Forecast History{% endblock %}
+{% block page_title %}Prediction Activity Timeline{% endblock %}
 
 {% block content %}
-<h2>Ride History</h2>
-<table>
-    <thead>
+<section class="toolbar-panel">
+  <div>
+    <p class="eyebrow">Historical Logs</p>
+    <h2>Forecast History</h2>
+    <p>Review demand, weather, surge, and saved-prediction actions from existing MongoDB forecast logs.</p>
+  </div>
+  <a class="soft-badge" href="/reports"><i class="bi bi-download"></i> Reports</a>
+</section>
+
+<section class="data-panel mt-3">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0 app-table">
+      <thead>
         <tr>
-            <th>ID</th>
-            <th>Pickup</th>
-            <th>Dropoff</th>
-            <th>Fare</th>
-            <th>Date</th>
+          <th>Timestamp</th>
+          <th>Zone</th>
+          <th>Hour</th>
+          <th>Day</th>
+          <th>Weather</th>
+          <th>Demand</th>
+          <th>Surge</th>
+          <th>Saved</th>
         </tr>
-    </thead>
-    <tbody>
-        {% for ride in rides %}
+      </thead>
+      <tbody>
+        {% for log in logs %}
         <tr>
-            <td>{{ ride.id }}</td>
-            <td>{{ ride.pickup_location }}</td>
-            <td>{{ ride.dropoff_location }}</td>
-            <td>{{ ride.fare }}</td>
-            <td>{{ ride.created_at }}</td>
+          <td>
+            {% if log['timestamp'] is string %}
+              {{ log['timestamp'] }}
+            {% elif log['timestamp'] %}
+              {{ log['timestamp'].strftime('%Y-%m-%d %H:%M:%S') }}
+            {% else %}
+              --
+            {% endif %}
+          </td>
+          <td><span class="table-badge">Zone {{ log['zone_id'] }}</span></td>
+          <td>{{ log['hour'] }}:00</td>
+          <td>
+            {% if log['day_of_week'] == 0 %}Monday{% elif log['day_of_week'] == 1 %}Tuesday
+            {% elif log['day_of_week'] == 2 %}Wednesday{% elif log['day_of_week'] == 3 %}Thursday
+            {% elif log['day_of_week'] == 4 %}Friday{% elif log['day_of_week'] == 5 %}Saturday
+            {% else %}Sunday{% endif %}
+          </td>
+          <td>{{ log['weather_condition'] }}</td>
+          <td><strong>{{ log['predicted_demand'] }}</strong></td>
+          <td>{{ log['simulated_surge'] }}x</td>
+          <td>
+            <button class="save-button" type="button" data-save-prediction>
+              <i class="bi bi-bookmark"></i> Save
+            </button>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="8" class="empty-state">No prediction logs yet. Run a forecast from the dashboard to start building history.</td>
         </tr>
         {% endfor %}
-    </tbody>
-</table>
+      </tbody>
+    </table>
+  </div>
+</section>
 {% endblock %}

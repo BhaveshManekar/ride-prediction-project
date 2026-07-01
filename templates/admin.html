@@ -1,11 +1,85 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
+{% block page_kicker %}Fleet Control{% endblock %}
+{% block page_title %}Driver Allocation Panel{% endblock %}
 
 {% block content %}
-<h2>Admin Panel</h2>
-<p>Driver allocation and system controls will be managed here.</p>
-<ul>
-    <li>View active drivers</li>
-    <li>Dispatch rides</li>
-    <li>Monitor service health</li>
-</ul>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ 'success' if category == 'success' else 'danger' }} rounded-3">
+          {{ message }}
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <div class="admin-grid">
+    <section class="control-panel">
+      <div class="panel-heading">
+        <p class="eyebrow">Dispatch Setup</p>
+        <h2>Allocate drivers</h2>
+      </div>
+      <form action="/admin/allocate" method="POST" class="forecast-form">
+        <label>
+          <span>Target zone</span>
+          <select name="zone_id" required>
+            <option value="1">Zone 1 - Pune City Center</option>
+            <option value="2">Zone 2 - Koregaon Park</option>
+            <option value="3">Zone 3 - Balewadi Tech Hub</option>
+            <option value="4">Zone 4 - Kondhwa Residential</option>
+            <option value="5">Zone 5 - Mumbai CBD</option>
+          </select>
+        </label>
+        <label>
+          <span>Driver count</span>
+          <input type="number" name="drivers_count" min="1" max="100" placeholder="15" required>
+        </label>
+        <button type="submit" class="primary-action">
+          <span>Record allocation</span>
+          <strong>Save</strong>
+        </button>
+      </form>
+    </section>
+
+    <section class="data-panel">
+      <div class="table-responsive">
+        <table class="table align-middle mb-0 app-table">
+          <thead>
+            <tr>
+              <th>Reference</th>
+              <th>Zone</th>
+              <th>Drivers</th>
+              <th>Created By</th>
+              <th>Timestamp</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for alloc in allocations %}
+            <tr>
+              <td><code>DISPATCH-{{ loop.index }}</code></td>
+              <td><span class="table-badge">Zone {{ alloc['zone_id'] }}</span></td>
+              <td><strong>{{ alloc['drivers_count'] }}</strong></td>
+              <td>{{ alloc.get('created_by', 'admin') }}</td>
+              <td>
+                {% if alloc.get('timestamp') %}
+                  {% if alloc['timestamp'] is string %}
+                    {{ alloc['timestamp'] }}
+                  {% else %}
+                    {{ alloc['timestamp'].strftime('%Y-%m-%d %H:%M:%S') }}
+                  {% endif %}
+                {% else %}
+                  --
+                {% endif %}
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="5" class="empty-state">No driver allocations recorded yet.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
 {% endblock %}

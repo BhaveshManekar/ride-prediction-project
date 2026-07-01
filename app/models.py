@@ -1,21 +1,25 @@
-from app import db
-from datetime import datetime
+# This file serves as an architecture guide for our MongoDB collections.
+# Since MongoDB is schematic-free (NoSQL), we do not need SQLAlchemy model definitions here.
 
-class User(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    username = db.Column(db.String(80), unique=True, nullable=False)
-    email = db.Column(db.String(120), unique=True, nullable=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+"""
+Collections managed in 'ride_prediction_db':
 
-    def __repr__(self):
-        return f'<User {self.username}>'
+1. users
+   - username (String)
+   - password (String)
 
-class Ride(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    pickup_location = db.Column(db.String(256), nullable=False)
-    dropoff_location = db.Column(db.String(256), nullable=False)
-    fare = db.Column(db.Float, nullable=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+2. forecast_logs
+   - username (String)
+   - timestamp (Datetime)
+   - zone_id (Int)
+   - hour (Int)
+   - day_of_week (Int)
+   - weather_condition (String)
+   - predicted_demand (Float)
+   - simulated_surge (Float)
 
-    def __repr__(self):
-        return f'<Ride {self.id} {self.pickup_location} -> {self.dropoff_location}>'
+3. driver_allocations
+   - zone_id (Int)
+   - drivers_count (Int)
+   - timestamp (Datetime)
+"""

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block page_kicker %}Profile Settings{% endblock %}
+{% block page_title %}Personal Information{% endblock %}
+
+{% block content %}
+<div class="settings-grid">
+  <section class="settings-panel">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Account</p>
+        <h2>Profile details</h2>
+      </div>
+    </div>
+    <form class="forecast-form">
+      <label>
+        <span>Username</span>
+        <input type="text" value="{{ username }}" readonly>
+      </label>
+      <label>
+        <span>Email</span>
+        <input type="email" value="{{ user.get('email', '') }}" placeholder="No email added">
+      </label>
+      <button class="primary-action" type="button">
+        <span>Save preferences</span>
+        <strong>UI</strong>
+      </button>
+    </form>
+  </section>
+
+  <section class="settings-panel">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Security</p>
+        <h2>Password change</h2>
+      </div>
+    </div>
+    <form class="forecast-form">
+      <label>
+        <span>Current password</span>
+        <input type="password" id="currentPassword" autocomplete="current-password">
+      </label>
+      <label>
+        <span>New password</span>
+        <input type="password" id="newPassword" autocomplete="new-password">
+      </label>
+      <label>
+        <span>Confirm password</span>
+        <input type="password" id="confirmPassword" autocomplete="new-password">
+      </label>
+      <button class="primary-action warning-action" type="button">
+        <span>Update password</span>
+        <strong>UI</strong>
+      </button>
+    </form>
+  </section>
+</div>
+{% endblock %}

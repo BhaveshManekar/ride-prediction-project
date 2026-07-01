@@ -1,6 +1,8 @@
-from app import app, db
+from app import create_app
 
-if __name__ == '__main__':
-    with app.app_context():
-        db.create_all()
-    app.run(host='0.0.0.0', port=5000, debug=True)
+site = create_app()
+
+if __name__ == "__main__":
+    print("\n  Ride Forecast Website (MongoDB Integration Active)")
+    print("  Open in browser: http://127.0.0.1:5000\n")
+    site.run(debug=True, port=5000)

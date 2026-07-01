@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block page_kicker %}Profile Dashboard{% endblock %}
+{% block page_title %}Account Overview{% endblock %}
+
+{% block content %}
+<section class="profile-header">
+  <div class="avatar-circle">{{ (username or 'U')[0]|upper }}</div>
+  <div>
+    <p class="eyebrow">Operator Profile</p>
+    <h2>{{ username }}</h2>
+    <p>{{ user.get('email', 'No email added') }}</p>
+  </div>
+  <div class="profile-actions">
+    <a class="soft-badge" href="/profile/settings"><i class="bi bi-gear"></i> Settings</a>
+    <a class="soft-badge" href="/profile/statistics"><i class="bi bi-activity"></i> Statistics</a>
+  </div>
+</section>
+
+<section class="profile-grid">
+  <article class="profile-card">
+    <span>Total Forecasts</span>
+    <strong>{{ summary.total }}</strong>
+    <small>Forecast activity</small>
+  </article>
+  <article class="profile-card">
+    <span>Account Role</span>
+    <strong>{% if session.get('is_admin') %}Fleet Manager{% else %}Analyst{% endif %}</strong>
+    <small>Current access level</small>
+  </article>
+  <article class="profile-card">
+    <span>Most Used Zone</span>
+    <strong>{{ summary.most_used_zone }}</strong>
+    <small>Based on forecast history</small>
+  </article>
+</section>
+{% endblock %}

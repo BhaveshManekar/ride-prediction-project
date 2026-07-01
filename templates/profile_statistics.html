@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block page_kicker %}Profile Statistics{% endblock %}
+{% block page_title %}Usage Metrics{% endblock %}
+
+{% block content %}
+<section class="profile-grid">
+  <article class="profile-card">
+    <span>Total Forecasts</span>
+    <strong>{{ summary.total }}</strong>
+    <small>All logged requests</small>
+  </article>
+  <article class="profile-card demand">
+    <span>Average Demand</span>
+    <strong>{{ summary.avg_demand }}</strong>
+    <small>Mean forecast score</small>
+  </article>
+  <article class="profile-card surge">
+    <span>Highest Surge</span>
+    <strong>{{ summary.highest_surge }}x</strong>
+    <small>Peak multiplier</small>
+  </article>
+</section>
+
+<section class="data-panel mt-3">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0 app-table">
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>Zone</th>
+          <th>Demand</th>
+          <th>Surge</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td>{% if log.timestamp is string %}{{ log.timestamp }}{% elif log.timestamp %}{{ log.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}{% else %}--{% endif %}</td>
+          <td><span class="table-badge">Zone {{ log.zone_id }}</span></td>
+          <td>{{ log.predicted_demand }}</td>
+          <td>{{ log.simulated_surge }}x</td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="4" class="empty-state">No activity statistics are available yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

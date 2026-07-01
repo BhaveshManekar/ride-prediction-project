@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block page_kicker %}Reports Center{% endblock %}
+{% block page_title %}Historical Prediction Reports{% endblock %}
+
+{% block content %}
+<section class="toolbar-panel">
+  <div>
+    <p class="eyebrow">Export Dashboard</p>
+    <h2>Monthly forecast summary</h2>
+    <p>Review forecast history and export the visible table from existing MongoDB logs.</p>
+  </div>
+  <button class="primary-action compact-action" type="button" id="exportReportButton">
+    <span><i class="bi bi-download"></i> Export CSV</span>
+  </button>
+</section>
+
+<section class="kpi-grid mt-3">
+  <article class="kpi-card">
+    <span>Total Reports</span>
+    <strong>{{ summary.total }}</strong>
+    <small>Available forecast rows</small>
+  </article>
+  <article class="kpi-card demand">
+    <span>Average Demand</span>
+    <strong>{{ summary.avg_demand }}</strong>
+    <small>Historical summary</small>
+  </article>
+  <article class="kpi-card surge">
+    <span>Peak Surge</span>
+    <strong>{{ summary.highest_surge }}x</strong>
+    <small>Highest recorded multiplier</small>
+  </article>
+</section>
+
+<section class="data-panel mt-3">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0 app-table" id="reportsTable">
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>Zone</th>
+          <th>Hour</th>
+          <th>Weather</th>
+          <th>Demand</th>
+          <th>Surge</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td>
+            {% if log.timestamp is string %}{{ log.timestamp }}{% elif log.timestamp %}{{ log.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}{% else %}--{% endif %}
+          </td>
+          <td>Zone {{ log.zone_id }}</td>
+          <td>{{ log.hour }}:00</td>
+          <td>{{ log.weather_condition }}</td>
+          <td>{{ log.predicted_demand }}</td>
+          <td>{{ log.simulated_surge }}x</td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="6" class="empty-state">No report data is available yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

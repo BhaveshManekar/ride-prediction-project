@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block page_kicker %}Analytics Center{% endblock %}
+{% block page_title %}Advanced Ride Demand Analytics{% endblock %}
+
+{% block content %}
+<section class="kpi-grid">
+  <article class="kpi-card">
+    <span>Total Forecasts</span>
+    <strong>{{ summary.total }}</strong>
+    <small>Logged prediction runs</small>
+  </article>
+  <article class="kpi-card demand">
+    <span>Average Demand</span>
+    <strong>{{ summary.avg_demand }}</strong>
+    <small>Across your forecast history</small>
+  </article>
+  <article class="kpi-card surge">
+    <span>Highest Surge</span>
+    <strong>{{ summary.highest_surge }}x</strong>
+    <small>Maximum recorded pressure</small>
+  </article>
+</section>
+
+<section class="page-grid">
+  <div class="chart-panel">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Forecast Trends</p>
+        <h2>Recent demand movement</h2>
+      </div>
+    </div>
+    <div class="trend-bars">
+      {% for log in logs[:8] %}
+      <div class="trend-bar" style="height: {{ 28 + (log.predicted_demand|float * 2) }}px">
+        <span>{{ log.predicted_demand }}</span>
+      </div>
+      {% else %}
+      <p class="empty-state">No trend data available yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="chart-panel">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Heatmap</p>
+        <h2>Zone performance</h2>
+      </div>
+    </div>
+    <div class="zone-heatmap">
+      {% for zone in zone_metrics %}
+      <article class="heatmap-zone">
+        <strong>Zone {{ zone.id }}</strong>
+        <span>{{ zone.name }}</span>
+        <small>{{ zone.count }} forecasts | Avg {{ zone.avg_demand }}</small>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="data-panel mt-3">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0 app-table">
+      <thead>
+        <tr>
+          <th>Zone</th>
+          <th>Average Demand</th>
+          <th>Max Surge</th>
+          <th>Forecast Count</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for zone in zone_metrics %}
+        <tr>
+          <td><span class="table-badge">Zone {{ zone.id }}</span></td>
+          <td>{{ zone.avg_demand }}</td>
+          <td>{{ zone.max_surge }}x</td>
+          <td>{{ zone.count }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

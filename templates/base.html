@@ -3,19 +3,115 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ride Sharing Dashboard</title>
-    <link rel="stylesheet" href="/static/css/style.css">
+    <title>{% block title %}Ride Demand AI Platform{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-    <header>
-        <h1>Ride Sharing App</h1>
-    </header>
-    <main class="container">
-        {% block content %}{% endblock %}
-    </main>
-    <footer>
-        <p>&copy; 2026 Ride Sharing Project</p>
-    </footer>
-    <script src="/static/js/map.js"></script>
+    {% if session.get('user_id') %}
+    <div class="app-shell">
+        <aside class="app-sidebar">
+            <a class="sidebar-brand" href="/dashboard">
+                <span class="brand-mark">RD</span>
+                <span>
+                    <strong>Ride Demand AI</strong>
+                    <small>Forecasting Platform</small>
+                </span>
+            </a>
+
+            <nav class="sidebar-nav" aria-label="Primary navigation">
+                <a class="sidebar-link {% if request.path == '/dashboard' %}active{% endif %}" href="/dashboard">
+                    <i class="bi bi-speedometer2"></i><span>Dashboard</span>
+                </a>
+                <a class="sidebar-link {% if request.path == '/analytics' %}active{% endif %}" href="/analytics">
+                    <i class="bi bi-bar-chart-line"></i><span>Analytics Center</span>
+                </a>
+                <a class="sidebar-link {% if request.path == '/reports' %}active{% endif %}" href="/reports">
+                    <i class="bi bi-file-earmark-text"></i><span>Reports Center</span>
+                </a>
+                <a class="sidebar-link {% if request.path == '/ai-insights' %}active{% endif %}" href="/ai-insights">
+                    <i class="bi bi-cpu"></i><span>AI Insights</span>
+                </a>
+                <a class="sidebar-link {% if request.path == '/history' %}active{% endif %}" href="/history">
+                    <i class="bi bi-clock-history"></i><span>Forecast History</span>
+                </a>
+                {% if session.get('is_admin') %}
+                <a class="sidebar-link {% if request.path == '/admin' %}active{% endif %}" href="/admin">
+                    <i class="bi bi-truck"></i><span>Fleet Panel</span>
+                </a>
+                {% endif %}
+                <a class="sidebar-link {% if request.path.startswith('/profile') %}active{% endif %}" href="/profile">
+                    <i class="bi bi-person-circle"></i><span>Profile</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <a class="sidebar-link logout-link" href="/logout">
+                    <i class="bi bi-box-arrow-right"></i><span>Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <main class="app-main">
+            <header class="topbar">
+                <div>
+                    <p class="page-kicker">{% block page_kicker %}SmartRide Operations{% endblock %}</p>
+                    <h1>{% block page_title %}Ride Demand Analytics Dashboard{% endblock %}</h1>
+                </div>
+
+                <div class="topbar-actions">
+                    <div class="dropdown">
+                        <button class="icon-button" type="button" data-bs-toggle="dropdown" aria-label="Open notifications">
+                            <i class="bi bi-bell"></i>
+                            <span class="notification-dot"></span>
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end notification-menu">
+                            <h6 class="dropdown-header">Notifications</h6>
+                            <button class="dropdown-item notification-item" type="button">
+                                <strong>Forecast engine ready</strong>
+                                <small>Prediction workflow is available.</small>
+                            </button>
+                            <button class="dropdown-item notification-item" type="button">
+                                <strong>MongoDB logging active</strong>
+                                <small>Forecast activity is stored in existing logs.</small>
+                            </button>
+                            <button class="dropdown-item notification-item" type="button">
+                                <strong>No critical alerts</strong>
+                                <small>System health looks stable.</small>
+                            </button>
+                        </div>
+                    </div>
+
+                    <a class="profile-chip" href="/profile">
+                        <span>{{ (session.get('username') or 'U')[0]|upper }}</span>
+                        <strong>{{ session.get('username') or 'Operator' }}</strong>
+                    </a>
+                </div>
+            </header>
+
+            <div class="mobile-nav">
+                <a href="/dashboard">Dashboard</a>
+                <a href="/analytics">Analytics</a>
+                <a href="/reports">Reports</a>
+                <a href="/profile">Profile</a>
+            </div>
+
+            <section class="content-surface">
+                {% block content %}{% endblock %}
+            </section>
+        </main>
+    </div>
+    {% else %}
+    <div class="guest-shell">
+        {{ self.content() }}
+    </div>
+    {% endif %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    {% block scripts %}{% endblock %}
 </body>
 </html>

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block page_kicker %}AI Insights{% endblock %}
+{% block page_title %}Smart Demand Recommendations{% endblock %}
+
+{% block content %}
+<section class="dashboard-hero insight-hero">
+  <div>
+    <p class="eyebrow">Business Intelligence</p>
+    <h2>Operational recommendations from your forecast history.</h2>
+    <p>These insights use existing MongoDB forecast logs and simple rule-based analysis to highlight demand, surge, and coverage opportunities.</p>
+  </div>
+  <div class="hero-status">
+    <span><i class="bi bi-stars"></i> {{ summary.total }} forecast signals</span>
+    <span><i class="bi bi-graph-up-arrow"></i> {{ summary.peak_zone }} peak</span>
+  </div>
+</section>
+
+<section class="insight-grid">
+  {% for insight in insights %}
+  <article class="insight-card {{ insight.level }}">
+    <span>{{ insight.label }}</span>
+    <h3>{{ insight.title }}</h3>
+    <p>{{ insight.body }}</p>
+  </article>
+  {% endfor %}
+</section>
+
+<section class="quick-actions-panel mt-3">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">Recommended Actions</p>
+      <h2>Next best moves</h2>
+    </div>
+  </div>
+  <a href="/dashboard"><i class="bi bi-speedometer2"></i> Run another forecast</a>
+  <a href="/analytics"><i class="bi bi-bar-chart-line"></i> Inspect analytics</a>
+  <a href="/reports"><i class="bi bi-file-earmark-text"></i> Export reports</a>
+</section>
+{% endblock %}

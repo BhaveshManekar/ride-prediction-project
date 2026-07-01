@@ -1,89 +1,159 @@
 {% extends "base.html" %}
+{% block page_kicker %}SmartRide Operations{% endblock %}
+{% block page_title %}Ride Demand Analytics Dashboard{% endblock %}
+
 {% block content %}
-<div class="row g-4">
-    <div class="col-lg-4">
-        <div class="card border-0 shadow-sm rounded-3 mb-4">
-            <div class="card-body p-4">
-                <h5 class="fw-bold text-dark mb-3">📍 Input Parameters</h5>
-                <form id="forecastForm">
-                    <div class="mb-3">
-                        <label class="form-label small fw-semibold text-muted">Select Target Target Zone</label>
-                        <select class="form-select" id="zoneInput" name="zone" required>
-                            <option value="1">Zone 1: Downtown Hub</option>
-                            <option value="2">Zone 2: Midtown Core</option>
-                            <option value="3">Zone 3: Metro Tech Park</option>
-                            <option value="4">Zone 4: Suburban Residential</option>
-                            <option value="5">Zone 5: International Airport Terminal</option>
-                        </select>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label small fw-semibold text-muted">Target Time Block Hour</label>
-                        <input type="number" class="form-control" id="hourInput" name="hour" min="0" max="23" value="12" required>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label small fw-semibold text-muted">Day Selection</label>
-                        <select class="form-select" id="dayInput" name="day_of_week" required>
-                            <option value="0">Monday</option>
-                            <option value="1">Tuesday</option>
-                            <option value="2">Wednesday</option>
-                            <option value="3">Thursday</option>
-                            <option value="4">Friday</option>
-                            <option value="5">Saturday</option>
-                            <option value="6">Sunday</option>
-                        </select>
-                    </div>
-                    <button type="submit" class="btn btn-success w-100 fw-bold py-2 shadow-sm">Run Analytics Pipeline ⚡</button>
-                </form>
-            </div>
-        </div>
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ 'success' if category == 'success' else 'danger' }} rounded-3">
+        {{ message }}
+      </div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
 
-        <div class="card border-0 shadow-sm rounded-3 bg-white">
-            <div class="card-body p-4">
-                <h5 class="fw-bold text-dark mb-3">📊 Pipeline Live Calculations</h5>
-                <div class="row text-center g-2">
-                    <div class="col-6">
-                        <div class="p-3 bg-light rounded-3 border">
-                            <small class="text-muted d-block mb-1 fw-bold">Live Weather</small>
-                            <span id="weatherMetric" class="fs-5 fw-bold text-primary">--</span>
-                        </div>
-                    </div>
-                    <div class="col-6">
-                        <div class="p-3 bg-light rounded-3 border">
-                            <small class="text-muted d-block mb-1 fw-bold">Temp (F)</small>
-                            <span id="tempMetric" class="fs-5 fw-bold text-danger">--</span>
-                        </div>
-                    </div>
-                    <div class="col-12 mt-2">
-                        <div class="p-3 bg-dark text-white rounded-3">
-                            <small class="text-success d-block mb-1 fw-bold">Predicted Ride Requests</small>
-                            <span id="predictionMetric" class="fs-3 fw-bold">0.0</span> <small>rides</small>
-                        </div>
-                    </div>
-                    <div class="col-12 mt-2">
-                        <div class="p-3 bg-warning-subtle text-warning-dark rounded-3 border border-warning">
-                            <small class="text-dark d-block mb-1 fw-bold">Dynamic Surge Multiplier</small>
-                            <span id="surgeMetric" class="fs-3 fw-bold text-dark">1.0x</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+<section class="dashboard-hero">
+  <div>
+    <p class="eyebrow">AI Forecasting Platform</p>
+    <h2>Forecast demand, surge, and weather pressure in one workspace.</h2>
+    <p>Plan driver supply, track regional demand pressure, and review live zone signals across Pune and Mumbai.</p>
+  </div>
+  <div class="hero-status">
+    <span><i class="bi bi-database-check"></i> MongoDB Active</span>
+    <span><i class="bi bi-cpu"></i> Forecast Engine Ready</span>
+    <span><i class="bi bi-map"></i> Map Online</span>
+  </div>
+</section>
+
+<section class="kpi-grid">
+  <article class="kpi-card demand">
+    <span>Demand Score</span>
+    <strong id="predictionMetric">{{ summary.avg_demand }}</strong>
+    <small>Expected zone pressure</small>
+  </article>
+  <article class="kpi-card surge">
+    <span>Surge Multiplier</span>
+    <strong id="surgeMetric">{{ summary.highest_surge }}x</strong>
+    <small>Highest recent surge</small>
+  </article>
+  <article class="kpi-card">
+    <span>Weather</span>
+    <strong id="weatherMetric">Ready</strong>
+    <small><span id="tempMetric">--</span> C signal</small>
+  </article>
+</section>
+
+<div class="dashboard-grid">
+  <aside class="control-panel">
+    <div class="panel-heading">
+      <p class="eyebrow">Forecast Setup</p>
+      <h2>Run a zone check</h2>
     </div>
 
-    <div class="col-lg-8">
-        <div class="card border-0 shadow-sm rounded-3">
-            <div class="card-body p-3">
-                <div class="d-flex justify-content-between align-items-center mb-3 px-2">
-                    <h5 class="fw-bold text-dark m-0">🗺️ Real-Time Regional Fleet Map View</h5>
-                    <span class="badge bg-success-subtle text-success border border-success px-2 py-1">Operational Integration Active</span>
-                </div>
-                <div id="map"></div>
-            </div>
-        </div>
+    <form id="forecastForm" class="forecast-form">
+      <label>
+        <span>Target zone</span>
+        <select id="zoneInput" name="zone" required>
+          <option value="1">Zone 1 - Pune City Center</option>
+          <option value="2">Zone 2 - Koregaon Park</option>
+          <option value="3">Zone 3 - Balewadi Tech Hub</option>
+          <option value="4">Zone 4 - Kondhwa Residential</option>
+          <option value="5">Zone 5 - Mumbai CBD</option>
+        </select>
+      </label>
+
+      <label>
+        <span>Date</span>
+        <input type="date" id="dateInput" name="date" required>
+      </label>
+
+      <div class="time-row">
+        <label>
+          <span>Hour</span>
+          <input type="number" id="hourInput" name="hour" min="1" max="12" value="12" required>
+        </label>
+        <label>
+          <span>Minute</span>
+          <input type="number" id="minuteInput" name="minute" min="0" max="59" value="0" required>
+        </label>
+        <label>
+          <span>Period</span>
+          <select id="periodInput" name="period" required>
+            <option value="AM">AM</option>
+            <option value="PM">PM</option>
+          </select>
+        </label>
+      </div>
+
+      <button type="submit" id="forecastButton" class="primary-action">
+        <span>Run forecast</span>
+        <strong>Enter</strong>
+      </button>
+    </form>
+
+    <div id="forecastError" class="alert alert-danger mt-3 d-none rounded-3" role="alert"></div>
+
+    <div class="quick-zones" aria-label="Quick zone selection">
+      <button type="button" data-zone="1">Pune Center</button>
+      <button type="button" data-zone="2">Koregaon</button>
+      <button type="button" data-zone="3">Balewadi</button>
+      <button type="button" data-zone="4">Kondhwa</button>
+      <button type="button" data-zone="5">Mumbai CBD</button>
     </div>
+  </aside>
+
+  <main class="map-panel">
+    <div class="map-toolbar">
+      <div>
+        <p class="eyebrow">Regional View</p>
+        <h2 id="selectedZoneName">All active zones</h2>
+      </div>
+      <span id="modelBadge" class="soft-badge">Ready</span>
+    </div>
+    <div id="map" aria-label="Fleet map"></div>
+  </main>
+
+  <section class="recent-history-panel">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Activity Timeline</p>
+        <h2>Recent Forecasts</h2>
+      </div>
+      <a href="/history">View all</a>
+    </div>
+
+    {% for log in recent_logs %}
+    <div class="history-row">
+      <span>Zone {{ log.zone_id }}</span>
+      <strong>{{ log.predicted_demand }}</strong>
+      <small>{{ log.simulated_surge }}x surge</small>
+    </div>
+    {% else %}
+    <p class="empty-state">No recent forecasts yet. Run your first forecast from the control panel.</p>
+    {% endfor %}
+  </section>
+
+  <section class="quick-actions-panel">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Operations</p>
+        <h2>Quick Actions</h2>
+      </div>
+    </div>
+    <a href="/analytics"><i class="bi bi-bar-chart-line"></i> Open analytics</a>
+    <a href="/reports"><i class="bi bi-download"></i> Export reports</a>
+    <a href="/ai-insights"><i class="bi bi-stars"></i> View AI insights</a>
+    {% if is_admin %}
+    <a href="/admin"><i class="bi bi-truck"></i> Allocate drivers</a>
+    {% endif %}
+  </section>
 </div>
 {% endblock %}
 
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/map.js') }}"></script>
+<script>
+  document.getElementById('dateInput').valueAsDate = new Date();
+</script>
 {% endblock %}
